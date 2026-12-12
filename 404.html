@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Đang chuyển hướng…</title>
+<script>
+(function () {
+  var path = location.pathname;
+  if (path && path !== "/" && !path.endsWith("/")) {
+    try { sessionStorage.setItem("spa_path", path); } catch (e) {}
+  }
+  location.replace("/TzuyGetKey/");
+})();
+</script>
+</head>
+<body><p>Đang chuyển hướng…</p></body>
+</html>
