@@ -1,1 +1,96 @@
-
+Index · HTML
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TzuyHub - Get Key</title>
+<style>
+:root{--bg:#0e1420;--card:#172033;--ink:#e9eef7;--mute:#93a1b8;--line:#27324a;--a:#3b82f6;--b:#f59e0b;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:20px}
+.box{width:100%;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px 22px;text-align:center}
+h1{margin:0 0 6px;font-size:1.6rem}
+p{margin:0 0 20px;color:var(--mute)}
+button{font:inherit;font-weight:700;width:100%;padding:14px;border:0;border-radius:10px;cursor:pointer;color:#fff;margin-top:12px}
+button:disabled{opacity:.6;cursor:wait}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#l4,#cp{background:var(--a)}
+#ly{background:var(--b);color:#1a1200}
+.msg{min-height:1.5em;margin:14px 0 0;font-size:.92rem;color:var(--mute)}
+.msg.err{color:#f87171}
+.key{font:600 .95rem/1.6 ui-monospace,Consolas,monospace;word-break:break-all;background:#0b111b;border:1px solid var(--line);border-radius:10px;padding:14px;text-align:left;user-select:all}
+a{color:var(--a)}
+</style>
+</head>
+<body>
+<main class="box">
+<div id="home">
+<h1>TzuyHub</h1>
+<p>Chọn một cách để lấy key miễn phí.</p>
+<button id="l4" type="button">Link4M</button>
+<button id="ly" type="button">Layma.net</button>
+<div id="st" class="msg" role="status"></div>
+</div>
+<div id="keyv" hidden>
+<h1>Key của bạn</h1>
+<p>Sao chép key rồi dán vào script. Key dùng được trong 36 giờ.</p>
+<div class="key" id="k" hidden></div>
+<button id="cp" type="button" hidden>Sao chép key</button>
+<div id="cpm" class="msg" role="status"></div>
+<div id="st2" class="msg" role="status"></div>
+<p><a id="again" href="./">Lấy key mới</a></p>
+</div>
+</main>
+<script>
+/* Dán địa chỉ Worker sau khi triển khai (xem worker.js) */
+const CFG={api:"https://tzuyget.TEN-TAI-KHOAN.workers.dev",base:"https://tzuyhub.github.io/TzuyGetKey/"};
+const $=q=>document.querySelector(q),pad=n=>String(n).padStart(2,"0");
+const post=async(p,b)=>(await fetch(CFG.api+p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})).json();
+const say=(id,m,e)=>{const s=$(id);s.textContent=m;s.className="msg"+(e?" err":"")};
+const ERR={
+  TOO_FAST:"Bạn vào trang quá nhanh nên key đã bị hủy. Hãy lấy key mới và vượt link đầy đủ.",
+  INVALID:"Key không hợp lệ hoặc đã bị hủy. Hãy lấy key mới.",
+  EXPIRED:"Key đã hết hạn 36 giờ. Hãy lấy key mới."
+};
+ 
+async function go(p){
+  const bs=document.querySelectorAll("#home button");
+  bs.forEach(b=>b.disabled=true);say("#st","Đang tạo liên kết…");
+  try{
+    const d=await post("/api/start",{provider:p});
+    if(!d.ok)throw new Error(d.code);
+    say("#st","Đang chuyển hướng…");location.href=d.url;
+  }catch(e){say("#st","Không tạo được liên kết. Vui lòng thử lại sau.",1);bs.forEach(b=>b.disabled=false)}
+}
+ 
+/* Trang key: đường dẫn dạng .../key-tzuy-xxxx-xxxx-... */
+const re=/^key-(tzuy(?:-[a-z0-9]{4}){1,64})$/i;
+const tk=[location.pathname.split("/").pop(),location.search.slice(1),location.hash.slice(1)]
+  .map(x=>{try{return decodeURIComponent(x)}catch(e){return ""}}).map(x=>x.match(re)).find(Boolean);
+if(tk){
+  $("#home").hidden=true;$("#keyv").hidden=false;$("#again").href=CFG.base;
+  (async()=>{
+    say("#st2","Đang xác nhận key…");
+    try{
+      const d=await post("/api/redeem",{key:tk[1].toUpperCase()});
+      if(!d.ok){say("#st2",ERR[d.code]||"Không xác nhận được key.",1);return}
+      $("#k").textContent=d.key;$("#k").hidden=false;$("#cp").hidden=false;
+      const tick=()=>{const s=Math.max(0,Math.floor((d.exp-Date.now())/1000));
+        say("#st2","Còn hiệu lực: "+pad(Math.floor(s/3600))+":"+pad(Math.floor(s%3600/60))+":"+pad(s%60))};
+      tick();setInterval(tick,1000);
+    }catch(e){say("#st2","Không kết nối được máy chủ.",1)}
+  })();
+  $("#cp").onclick=async()=>{
+    const t=$("#k").textContent;
+    try{await navigator.clipboard.writeText(t)}
+    catch(e){const r=document.createRange();r.selectNodeContents($("#k"));const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand("copy")}
+    $("#cpm").textContent="Đã sao chép key.";
+  };
+}else{
+  $("#l4").onclick=()=>go("link4m");
+  $("#ly").onclick=()=>go("layma");
+}
+</script>
+</body>
+</html>
