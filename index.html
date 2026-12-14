@@ -11,6 +11,7 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;back
 .wrap{width:100%;max-width:460px}
 .back{display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;padding:7px 12px;border-radius:10px;background:rgba(255,255,255,.08);color:#cfd8e6;text-decoration:none;font-size:.92rem;font-weight:600}
 .back:hover{background:rgba(255,255,255,.15);color:#fff}
+.back[hidden]{display:none}
 h1{margin:0 0 6px;color:#fff;font-size:1.8rem;letter-spacing:-.02em}
 .sub{margin:0 0 20px;color:#9fb0cf}
 .ticket{background:var(--paper);border-radius:18px;padding:22px}
@@ -29,7 +30,7 @@ code{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-ra
 </head>
 <body>
 <main class="wrap">
-  <a class="back" id="backBtn" href="https://tzuyhub.github.io/">← Về trang</a>
+  <button class="back" id="backBtn" type="button" hidden>← Chọn lại phương thức</button>
   <h1>Lấy key</h1>
   <p class="sub">Chọn một phương thức và làm theo. Key dùng được 36 giờ và chỉ gắn với 1 thiết bị.</p>
   <section class="ticket">
@@ -61,8 +62,6 @@ const ls = {
   set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }
 };
 
-let viewingKey = false;
-
 const api = async (path, params) => {
   try {
     const r = await fetch(API + path + '?' + new URLSearchParams(params), { cache: 'no-store' });
@@ -73,23 +72,19 @@ const api = async (path, params) => {
 };
 
 function methods() {
-  viewingKey = false;
-  backBtn.textContent = '← Về trang';
+  backBtn.hidden = true;
   P.innerHTML = '<p class="lead">Chọn phương thức lấy key</p>' + METHODS.map(([id, name]) =>
     `<button class="method" data-m="${esc(id)}">${esc(name)}<small>1 bước, key dùng được ${HOURS} giờ</small></button>`
   ).join('');
 }
 
 function showKey(k, expMs) {
-  viewingKey = true;
-  backBtn.textContent = '← Chọn lại phương thức';
+  backBtn.hidden = false;
   P.innerHTML = `<label>Key kích hoạt của bạn</label><div class="row"><code>${esc(k)}</code><button id="copy">Sao chép</button></div>
   <p class="msg">Hết hạn lúc ${new Date(expMs).toLocaleString('vi-VN')}</p>`;
 }
 
-backBtn.addEventListener('click', e => {
-  if (!viewingKey) return;
-  e.preventDefault();
+backBtn.addEventListener('click', () => {
   say('');
   methods();
 });
