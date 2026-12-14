@@ -29,7 +29,7 @@ code{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-ra
 </head>
 <body>
 <main class="wrap">
-  <a class="back" href="https://tzuyhub.github.io/">← Về trang</a>
+  <a class="back" id="backBtn" href="https://tzuyhub.github.io/">← Về trang</a>
   <h1>Lấy key</h1>
   <p class="sub">Chọn một phương thức và làm theo. Key dùng được 36 giờ và chỉ gắn với 1 thiết bị.</p>
   <section class="ticket">
@@ -53,13 +53,15 @@ const ERR = {
   missing_config: 'Máy chủ chưa cấu hình xong.'
 };
 
-const $ = s => document.querySelector(s), P = $('#panel');
+const $ = s => document.querySelector(s), P = $('#panel'), backBtn = $('#backBtn');
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const say = (t, c) => { const e = $('#msg'); e.textContent = t || ''; e.className = 'msg ' + (c || ''); };
 const ls = {
   get: k => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }
 };
+
+let viewingKey = false;
 
 const api = async (path, params) => {
   try {
@@ -71,15 +73,26 @@ const api = async (path, params) => {
 };
 
 function methods() {
+  viewingKey = false;
+  backBtn.textContent = '← Về trang';
   P.innerHTML = '<p class="lead">Chọn phương thức lấy key</p>' + METHODS.map(([id, name]) =>
     `<button class="method" data-m="${esc(id)}">${esc(name)}<small>1 bước, key dùng được ${HOURS} giờ</small></button>`
   ).join('');
 }
 
 function showKey(k, expMs) {
+  viewingKey = true;
+  backBtn.textContent = '← Chọn lại phương thức';
   P.innerHTML = `<label>Key kích hoạt của bạn</label><div class="row"><code>${esc(k)}</code><button id="copy">Sao chép</button></div>
   <p class="msg">Hết hạn lúc ${new Date(expMs).toLocaleString('vi-VN')}</p>`;
 }
+
+backBtn.addEventListener('click', e => {
+  if (!viewingKey) return;
+  e.preventDefault();
+  say('');
+  methods();
+});
 
 P.addEventListener('click', async e => {
   const b = e.target.closest('button');
