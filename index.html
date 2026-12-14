@@ -37,169 +37,64 @@ code{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-ra
 </main>
 
 <script>
-const HOURS = 36;
-const MIN_SECONDS = 15;   // thời gian tối thiểu để tránh bypass (giây)
-const LINK_TTL_MIN = 30;  // thời hạn link quay về (phút)
-
-// Điền endpoint và API token lấy từ trang quản trị của từng dịch vụ.
-// mode: 'api' (gọi fetch lấy JSON) | 'redirect' (chuyển thẳng qua Quick Link nếu bị chặn CORS)
-const SHORTENERS = {
-  link4m: {
-    name: 'Link4M',
-    mode: 'api',
-    endpoint: 'https://link4m.co/api-shorten/v2',
-    token: 'DIEN_API_TOKEN_LINK4M'
-  },
-  layma: {
-    name: 'Layma',
-    mode: 'api',
-    endpoint: 'https://api.layma.net/api/admin/shortlink/quicklink',
-    token: 'DIEN_API_TOKEN_LAYMA'
-  },
-  azlink: {
-    name: 'AZLink',
-    mode: 'api',
-    endpoint: 'https://azlink.top/api',
-    token: 'DIEN_API_TOKEN_AZLINK'
-  }
+const API='https://tzuygetkey.duy889652.workers.dev';
+const HOURS=36;                                          // phải khớp TTL_HOURS trong worker.js
+const METHODS=[['link4m','Link4M'],['layma','Layma'],['azlink','AZLink']];
+const ERR={
+  no_api:'Chưa điền địa chỉ Worker vào biến API trong index.html.',
+  network:'Không kết nối được tới Worker. Kiểm tra lại địa chỉ API và biến ALLOWED_ORIGIN.',
+  bad_response:'Worker trả về dữ liệu không đọc được. Hãy mở địa chỉ Worker trên trình duyệt để kiểm tra.',
+  too_fast:'Bạn hoàn thành quá nhanh. Hãy làm lại từ đầu.',
+  invalid_link:'Liên kết không hợp lệ. Hãy làm lại từ đầu.',
+  link_expired:'Liên kết đã hết hạn. Hãy làm lại từ đầu.',
+  shorten_failed:'Không tạo được link rút gọn. Hãy thử lại sau.',
+  forbidden:'Trang này không được phép gọi máy chủ.',
+  missing_config:'Máy chủ chưa cấu hình xong.'
 };
 
-const ERR = {
-  missing_config: 'Chưa điền API token cho phương thức này.',
-  too_fast: 'Bạn hoàn thành quá nhanh. Hãy làm lại từ đầu.',
-  invalid_link: 'Liên kết không hợp lệ. Hãy làm lại từ đầu.',
-  link_expired: 'Liên kết đã hết hạn. Hãy làm lại từ đầu.',
-  shorten_failed: 'Không tạo được link rút gọn (hoặc bị chặn CORS). Hãy kiểm tra lại endpoint/token.'
+const $=s=>document.querySelector(s), P=$('#panel');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const say=(t,c)=>{const e=$('#msg');e.textContent=t||'';e.className='msg '+(c||'')};
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const api=async(path,params)=>{
+  if(/TEN-WORKER/.test(API)) return{ok:false,msg:'no_api'};
+  let r;
+  try{r=await fetch(API+path+'?'+new URLSearchParams(params),{cache:'no-store'})}catch(e){return{ok:false,msg:'network'}}
+  try{return await r.json()}catch(e){return{ok:false,msg:'bad_response'}}
 };
+const keyExp=k=>parseInt(k.slice(4,9),36)*60; // giây, đọc từ chính key
 
-const $ = s => document.querySelector(s), P = $('#panel');
-const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const say = (t, c) => { const e = $('#msg'); e.textContent = t || ''; e.className = 'msg ' + (c || ''); };
-const ls = {
-  get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
-  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
-  del: k => { try { localStorage.removeItem(k); } catch (e) {} }
-};
-
-const keyExp = k => parseInt(k.slice(4, 9), 36) * 60; // giây, đọc từ chính key
-
-function randStr(len) {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const arr = new Uint8Array(len);
-  crypto.getRandomValues(arr);
-  return Array.from(arr, b => chars[b % chars.length]).join('');
+function methods(){
+  P.innerHTML='<p class="lead">Chọn phương thức lấy key</p>'+METHODS.map(([id,name])=>
+    `<button class="method" data-m="${esc(id)}">${esc(name)}<small>1 bước, key dùng được ${HOURS} giờ</small></button>`).join('');
+}
+function showKey(k){
+  P.innerHTML=`<label>Key của bạn</label><div class="row"><code>${esc(k)}</code><button id="copy">Sao chép</button></div>
+  <p class="msg">Hết hạn lúc ${new Date(keyExp(k)*1000).toLocaleString('vi-VN')}</p><button id="again" class="alt">Lấy key mới</button>`;
 }
 
-function makeKey() {
-  const expMin = Math.floor(Date.now() / 60000) + HOURS * 60;
-  const expCode = expMin.toString(36).toUpperCase().padStart(5, '0');
-  return `KEY-${expCode}-${randStr(6)}`;
-}
-
-async function shortenUrl(methodId, targetUrl) {
-  const cfg = SHORTENERS[methodId];
-  if (!cfg || !cfg.token || cfg.token.startsWith('DIEN_API_TOKEN')) {
-    return { ok: false, msg: 'missing_config' };
+P.addEventListener('click',async e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.m){
+    b.disabled=true; say('Đang tạo link...');
+    const d=await api('/start',{m:b.dataset.m});
+    if(d.ok&&/^https?:\/\//i.test(d.url)) location.assign(d.url);
+    else {say(ERR[d.msg]||'Có lỗi, hãy thử lại.','err');b.disabled=false}
   }
-
-  // Hỗ trợ cả URL kiểu ?api=...&url=... (phổ biến ở Link4M, AZLink, Layma quicklink)
-  const reqUrl = `${cfg.endpoint}?` + new URLSearchParams({
-    api: cfg.token,
-    token: cfg.token,
-    url: targetUrl
-  });
-
-  if (cfg.mode === 'redirect') {
-    return { ok: true, url: reqUrl };
-  }
-
-  try {
-    const r = await fetch(reqUrl, { cache: 'no-store' });
-    const d = await r.json();
-    const shortUrl = d.shortenedUrl || d.short_url || d.url || d.link || d.data?.short_url || d.data?.url;
-    if (shortUrl && /^https?:\/\//i.test(shortUrl)) {
-      return { ok: true, url: shortUrl };
-    }
-    return { ok: false, msg: 'shorten_failed' };
-  } catch (e) {
-    return { ok: false, msg: 'shorten_failed' };
-  }
-}
-
-function methods() {
-  P.innerHTML = '<p class="lead">Chọn phương thức lấy key</p>' +
-    Object.entries(SHORTENERS).map(([id, cfg]) =>
-      `<button class="method" data-m="${esc(id)}">${esc(cfg.name)}<small>1 bước, key dùng được ${HOURS} giờ</small></button>`
-    ).join('');
-}
-
-function showKey(k) {
-  P.innerHTML = `<label>Key của bạn</label><div class="row"><code>${esc(k)}</code><button id="copy">Sao chép</button></div>
-  <p class="msg">Hết hạn lúc ${new Date(keyExp(k) * 1000).toLocaleString('vi-VN')}</p><button id="again" class="alt">Lấy key mới</button>`;
-}
-
-P.addEventListener('click', async e => {
-  const b = e.target.closest('button');
-  if (!b) return;
-
-  if (b.dataset.m) {
-    b.disabled = true;
-    say('Đang tạo link...');
-
-    const token = randStr(12);
-    ls.set('gk_pending', JSON.stringify({ t: token, at: Date.now() }));
-    const callbackUrl = `${location.origin}${location.pathname}?t=${encodeURIComponent(token)}`;
-
-    const d = await shortenUrl(b.dataset.m, callbackUrl);
-    if (d.ok && /^https?:\/\//i.test(d.url)) {
-      location.assign(d.url);
-    } else {
-      ls.del('gk_pending');
-      say(ERR[d.msg] || 'Có lỗi, hãy thử lại.', 'err');
-      b.disabled = false;
-    }
-  } else if (b.id === 'copy') {
-    try {
-      await navigator.clipboard.writeText($('code').textContent);
-      say('Đã sao chép key.', 'ok');
-    } catch (x) {
-      say('Hãy chọn và sao chép key thủ công.', 'err');
-    }
-  } else if (b.id === 'again') {
-    ls.del('gk_key');
-    say('');
-    methods();
-  }
+  else if(b.id==='copy'){try{await navigator.clipboard.writeText($('code').textContent);say('Đã sao chép key.','ok')}catch(x){say('Hãy chọn và sao chép key thủ công.','err')}}
+  else if(b.id==='again'){ls.del('gk_key');say('');methods()}
 });
 
-(() => {
-  const t = new URLSearchParams(location.search).get('t');
-  if (t) {
-    history.replaceState(null, '', location.pathname);
-    let pending = null;
-    try { pending = JSON.parse(ls.get('gk_pending') || 'null'); } catch (e) {}
-    ls.del('gk_pending');
-
-    if (!pending || pending.t !== t) {
-      say(ERR.invalid_link, 'err');
-    } else {
-      const elapsedSec = (Date.now() - pending.at) / 1000;
-      if (elapsedSec < MIN_SECONDS) {
-        say(ERR.too_fast, 'err');
-      } else if (elapsedSec > LINK_TTL_MIN * 60) {
-        say(ERR.link_expired, 'err');
-      } else {
-        const key = makeKey();
-        ls.set('gk_key', key);
-        say('Hoàn thành! Key của bạn đã sẵn sàng.', 'ok');
-        return showKey(key);
-      }
-    }
+(async()=>{
+  const t=new URLSearchParams(location.search).get('t');
+  if(t){ // quay về từ link rút gọn
+    history.replaceState(null,'',location.pathname); say('Đang kiểm tra...');
+    const d=await api('/claim',{t});
+    if(d.ok){ls.set('gk_key',d.key);say('Hoàn thành! Key của bạn đã sẵn sàng.','ok');return showKey(d.key)}
+    say(ERR[d.msg]||'Có lỗi, hãy thử lại.','err');
   }
-
-  const k = ls.get('gk_key');
-  if (k && keyExp(k) * 1000 > Date.now()) showKey(k);
-  else methods();
+  const k=ls.get('gk_key');
+  if(k&&keyExp(k)*1000>Date.now()) showKey(k); else methods();
 })();
 </script>
 </body>
