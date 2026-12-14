@@ -2,343 +2,205 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TzuyHub - Get Key</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lấy key</title>
 <style>
-:root{--bg:#0e1420;--card:#172033;--ink:#e9eef7;--mute:#93a1b8;--line:#27324a;--a:#3b82f6;--b:#f59e0b;--ok:#10b981;--err:#f87171;color-scheme:dark}
+:root{--ink:#0f1a2e;--paper:#eef2f8;--line:#cfd8e6;--txt:#16233b;--mut:#5d6b85;--acc:#2f5bff;--ok:#12a06e;--err:#d63b52}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:20px}
-.box{width:100%;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px 22px;text-align:center}
-h1{margin:0 0 6px;font-size:1.6rem}
-p{margin:0 0 20px;color:var(--mute)}
-button{font:inherit;font-weight:700;width:100%;padding:14px;border:0;border-radius:10px;cursor:pointer;color:#fff;margin-top:12px}
-button:disabled{opacity:.6;cursor:wait}
-button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-#l4,#cp{background:var(--a)}
-#ly{background:var(--b);color:#1a1200}
-#retry,#retry2{background:#475569;font-size:.9rem;padding:10px;margin-top:8px}
-.msg{min-height:1.5em;margin:14px 0 0;font-size:.92rem;color:var(--mute)}
-.msg.err{color:var(--err)}
-.msg.ok{color:var(--ok)}
-.key{font:600 .95rem/1.6 ui-monospace,Consolas,monospace;word-break:break-all;background:#0b111b;border:1px solid var(--line);border-radius:10px;padding:14px;text-align:left;user-select:all}
-.debug{font:.75rem/1.4 ui-monospace,Consolas,monospace;background:#0b111b;border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:14px;text-align:left;word-break:break-all;max-height:220px;overflow:auto;color:#93a1b8;display:none}
-.debug.show{display:block}
-.debug b{color:var(--err)}
-.status{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#64748b}
-.status.online{background:var(--ok)}
-.status.offline{background:var(--err)}
-a{color:var(--a)}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--ink);color:var(--txt);font:16px/1.55 ui-rounded,"Segoe UI",system-ui,sans-serif}
+.wrap{width:100%;max-width:460px}
+h1{margin:0 0 6px;color:#fff;font-size:1.8rem;letter-spacing:-.02em}
+.sub{margin:0 0 20px;color:#9fb0cf}
+.ticket{background:var(--paper);border-radius:18px;padding:22px}
+button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:10px;padding:9px 16px;background:var(--acc);color:#fff}
+button:disabled{opacity:.55;cursor:wait}
+button.alt{background:var(--ink)}
+:focus-visible{outline:3px solid #8aa5ff;outline-offset:2px}
+.method{display:block;width:100%;text-align:left;margin-top:10px;padding:12px 14px;background:#fff;color:var(--txt);border:2px solid var(--line)}
+.method:hover{border-color:var(--acc)}
+.method small{display:block;color:var(--mut);font-weight:400}
+.lead{margin:0 0 4px;font-weight:700}
+.msg{min-height:1.4em;margin:12px 0 0;font-size:.92rem}.ok{color:var(--ok)}.err{color:var(--err)}
+.row{display:flex;gap:8px}
+label{display:block;margin-bottom:6px;font-size:.9rem;color:var(--mut)}
+code{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:600 1rem ui-monospace,Menlo,Consolas,monospace;word-break:break-all;user-select:all}
 </style>
 </head>
 <body>
-<main class="box">
-<div id="home">
-  <h1>TzuyHub</h1>
-  <p>Chọn một cách để lấy key miễn phí.</p>
-  <div class="msg" style="margin-bottom:8px">
-    <span id="dot" class="status"></span>
-    <span id="apiStatus">Đang kiểm tra máy chủ…</span>
-  </div>
-  <button id="l4" type="button" disabled>Link4M</button>
-  <button id="ly" type="button" disabled>Layma.net</button>
-  <button id="retry" type="button" style="display:none">Thử lại kết nối</button>
-  <div id="st" class="msg" role="status"></div>
-  <div id="dbg" class="debug"></div>
-</div>
-<div id="keyv" hidden>
-  <h1>Key của bạn</h1>
-  <p>Sao chép key rồi dán vào script. Key dùng được trong 36 giờ.</p>
-  <div class="key" id="k" hidden></div>
-  <button id="cp" type="button" hidden>Sao chép key</button>
-  <button id="retry2" type="button" style="display:none">Thử xác nhận lại</button>
-  <div id="cpm" class="msg" role="status"></div>
-  <div id="st2" class="msg" role="status"></div>
-  <div id="dbg2" class="debug"></div>
-  <p><a id="again" href="./">Lấy key mới</a></p>
-</div>
+<main class="wrap">
+  <h1>Lấy key</h1>
+  <p class="sub">Chọn một phương thức và làm theo. Key dùng được 36 giờ và chỉ gắn với 1 thiết bị.</p>
+  <section class="ticket">
+    <div id="panel"></div>
+    <p id="msg" class="msg" role="status"></p>
+  </section>
 </main>
+
 <script>
-/* ============================================================
-   CẤU HÌNH — THAY URL WORKER THẬT CỦA BẠN VÀO ĐÂY
-   ============================================================ */
-const CFG = {
-  api:  "https://tzuygetkey.YOUR-SUBDOMAIN.workers.dev",
-  base: "https://tzuyhub.github.io/TzuyGetKey/",
-  timeout: 15000,
-  retries: 2
+const HOURS = 36;
+const MIN_SECONDS = 15;   // thời gian tối thiểu để tránh bypass (giây)
+const LINK_TTL_MIN = 30;  // thời hạn link quay về (phút)
+
+// Điền endpoint và API token lấy từ trang quản trị của từng dịch vụ.
+// mode: 'api' (gọi fetch lấy JSON) | 'redirect' (chuyển thẳng qua Quick Link nếu bị chặn CORS)
+const SHORTENERS = {
+  link4m: {
+    name: 'Link4M',
+    mode: 'api',
+    endpoint: 'https://link4m.co/api-shorten/v2',
+    token: 'DIEN_API_TOKEN_LINK4M'
+  },
+  layma: {
+    name: 'Layma',
+    mode: 'api',
+    endpoint: 'https://api.layma.net/api/admin/shortlink/quicklink',
+    token: 'DIEN_API_TOKEN_LAYMA'
+  },
+  azlink: {
+    name: 'AZLink',
+    mode: 'api',
+    endpoint: 'https://azlink.top/api',
+    token: 'DIEN_API_TOKEN_AZLINK'
+  }
 };
 
-const $ = q => document.querySelector(q);
-const pad = n => String(n).padStart(2, "0");
-
-const showDebug = (id, obj) => {
-  const el = $(id);
-  el.innerHTML = "<b>DEBUG:</b>\n" + JSON.stringify(obj, null, 2);
-  el.classList.add("show");
-};
-const hideDebug = id => $(id).classList.remove("show");
-
-const say = (id, msg, type) => {
-  const el = $(id);
-  el.textContent = msg;
-  el.className = "msg" + (type ? " " + type : "");
+const ERR = {
+  missing_config: 'Chưa điền API token cho phương thức này.',
+  too_fast: 'Bạn hoàn thành quá nhanh. Hãy làm lại từ đầu.',
+  invalid_link: 'Liên kết không hợp lệ. Hãy làm lại từ đầu.',
+  link_expired: 'Liên kết đã hết hạn. Hãy làm lại từ đầu.',
+  shorten_failed: 'Không tạo được link rút gọn (hoặc bị chặn CORS). Hãy kiểm tra lại endpoint/token.'
 };
 
-async function post(path, body, retries = CFG.retries) {
-  const url = CFG.api.replace(/\/+$/, "") + path;
-  const opts = {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body)
-  };
+const $ = s => document.querySelector(s), P = $('#panel');
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const say = (t, c) => { const e = $('#msg'); e.textContent = t || ''; e.className = 'msg ' + (c || ''); };
+const ls = {
+  get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+  del: k => { try { localStorage.removeItem(k); } catch (e) {} }
+};
 
-  for (let attempt = 0; attempt <= retries; attempt++) {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), CFG.timeout);
-    try {
-      const res = await fetch(url, { ...opts, signal: ctrl.signal });
-      clearTimeout(timer);
-      const text = await res.text();
-      let data;
-      try { data = JSON.parse(text); }
-      catch {
-        return {
-          ok: false,
-          code: "NOT_JSON",
-          detail: `HTTP ${res.status}: ${text.slice(0, 200)}`,
-          _httpStatus: res.status
-        };
-      }
-      return { ...data, _httpStatus: res.status };
-    } catch (e) {
-      clearTimeout(timer);
-      if (attempt === retries) {
-        return {
-          ok: false,
-          code: e.name === "AbortError" ? "TIMEOUT" : "NETWORK",
-          detail: e.message
-        };
-      }
-      await new Promise(r => setTimeout(r, 1000));
+const keyExp = k => parseInt(k.slice(4, 9), 36) * 60; // giây, đọc từ chính key
+
+function randStr(len) {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const arr = new Uint8Array(len);
+  crypto.getRandomValues(arr);
+  return Array.from(arr, b => chars[b % chars.length]).join('');
+}
+
+function makeKey() {
+  const expMin = Math.floor(Date.now() / 60000) + HOURS * 60;
+  const expCode = expMin.toString(36).toUpperCase().padStart(5, '0');
+  return `KEY-${expCode}-${randStr(6)}`;
+}
+
+async function shortenUrl(methodId, targetUrl) {
+  const cfg = SHORTENERS[methodId];
+  if (!cfg || !cfg.token || cfg.token.startsWith('DIEN_API_TOKEN')) {
+    return { ok: false, msg: 'missing_config' };
+  }
+
+  // Hỗ trợ cả URL kiểu ?api=...&url=... (phổ biến ở Link4M, AZLink, Layma quicklink)
+  const reqUrl = `${cfg.endpoint}?` + new URLSearchParams({
+    api: cfg.token,
+    token: cfg.token,
+    url: targetUrl
+  });
+
+  if (cfg.mode === 'redirect') {
+    return { ok: true, url: reqUrl };
+  }
+
+  try {
+    const r = await fetch(reqUrl, { cache: 'no-store' });
+    const d = await r.json();
+    const shortUrl = d.shortenedUrl || d.short_url || d.url || d.link || d.data?.short_url || d.data?.url;
+    if (shortUrl && /^https?:\/\//i.test(shortUrl)) {
+      return { ok: true, url: shortUrl };
     }
+    return { ok: false, msg: 'shorten_failed' };
+  } catch (e) {
+    return { ok: false, msg: 'shorten_failed' };
   }
 }
 
-async function healthCheck() {
-  const dot = $("#dot");
-  const txt = $("#apiStatus");
-  dot.className = "status";
-  txt.textContent = "Đang kiểm tra máy chủ…";
+function methods() {
+  P.innerHTML = '<p class="lead">Chọn phương thức lấy key</p>' +
+    Object.entries(SHORTENERS).map(([id, cfg]) =>
+      `<button class="method" data-m="${esc(id)}">${esc(cfg.name)}<small>1 bước, key dùng được ${HOURS} giờ</small></button>`
+    ).join('');
+}
 
-  if (CFG.api.includes("YOUR-SUBDOMAIN")) {
-    dot.className = "status offline";
-    txt.innerHTML = "<b style='color:#f87171'>Chưa điền URL Worker thật vào CFG.api</b>";
-    return false;
-  }
+function showKey(k) {
+  P.innerHTML = `<label>Key của bạn</label><div class="row"><code>${esc(k)}</code><button id="copy">Sao chép</button></div>
+  <p class="msg">Hết hạn lúc ${new Date(keyExp(k) * 1000).toLocaleString('vi-VN')}</p><button id="again" class="alt">Lấy key mới</button>`;
+}
 
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), CFG.timeout);
+P.addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if (!b) return;
 
-  try {
-    const res = await fetch(CFG.api.replace(/\/+$/, "") + "/", { signal: ctrl.signal });
-    clearTimeout(timer);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (b.dataset.m) {
+    b.disabled = true;
+    say('Đang tạo link...');
 
-    const data = await res.json();
-    dot.className = "status online";
+    const token = randStr(12);
+    ls.set('gk_pending', JSON.stringify({ t: token, at: Date.now() }));
+    const callbackUrl = `${location.origin}${location.pathname}?t=${encodeURIComponent(token)}`;
 
-    const warns = [];
-    if (!data.env?.kv_keys) warns.push("KV KEYS chưa binding");
-    if (!data.env?.link4m_api) warns.push("Link4M chưa cấu hình");
-    if (!data.env?.layma_api) warns.push("Layma chưa cấu hình");
-
-    if (warns.length) {
-      txt.innerHTML = "Worker online nhưng: <b style='color:#f59e0b'>" + warns.join(", ") + "</b>";
+    const d = await shortenUrl(b.dataset.m, callbackUrl);
+    if (d.ok && /^https?:\/\//i.test(d.url)) {
+      location.assign(d.url);
     } else {
-      txt.textContent = "Máy chủ hoạt động bình thường";
+      ls.del('gk_pending');
+      say(ERR[d.msg] || 'Có lỗi, hãy thử lại.', 'err');
+      b.disabled = false;
     }
-
-    $("#l4").disabled = !data.env?.link4m_api || !data.env?.kv_keys;
-    $("#ly").disabled = !data.env?.layma_api || !data.env?.kv_keys;
-    $("#retry").style.display = "none";
-    hideDebug("#dbg");
-    return true;
-  } catch (e) {
-    clearTimeout(timer);
-    dot.className = "status offline";
-    let msg = "Không kết nối được máy chủ";
-    if (e.name === "AbortError") msg = "Máy chủ phản hồi quá chậm (timeout 15s)";
-    else if (e.message.includes("Failed to fetch")) msg = "Không kết nối được (CORS hoặc URL Worker sai)";
-
-    txt.innerHTML = `<b style="color:#f87171">${msg}</b>`;
-    $("#retry").style.display = "block";
-    showDebug("#dbg", {
-      step: "healthCheck",
-      api_url: CFG.api,
-      error: e.name,
-      message: e.message
-    });
-    return false;
-  }
-}
-
-async function go(provider) {
-  const btns = [$("#l4"), $("#ly")];
-  btns.forEach(b => b.disabled = true);
-  say("#st", "Đang tạo token và rút gọn link…");
-  hideDebug("#dbg");
-
-  try {
-    const d = await post("/api/start", { provider });
-
-    if (!d.ok) {
-      const errMsg = {
-        SHORTEN_FAILED: "Không tạo được link rút gọn. " + (d.detail || ""),
-        BAD_PROVIDER:   "Provider không hợp lệ",
-        NO_KV:          "Server chưa cấu hình KV storage",
-        NOT_JSON:       "Server trả về không phải JSON. " + (d.detail || ""),
-        TIMEOUT:        "Máy chủ không phản hồi sau 15 giây",
-        NETWORK:        "Không kết nối được máy chủ: " + (d.detail || "")
-      }[d.code] || `Lỗi: ${d.code}`;
-
-      say("#st", errMsg, "err");
-      showDebug("#dbg", { step: "api/start", provider, http_status: d._httpStatus, code: d.code, detail: d.detail });
-      btns.forEach(b => b.disabled = false);
-      return;
-    }
-
-    if (!d.url || typeof d.url !== "string" || !d.url.startsWith("http")) {
-      say("#st", "Server không trả về URL hợp lệ", "err");
-      showDebug("#dbg", { step: "api/start", response: d });
-      btns.forEach(b => b.disabled = false);
-      return;
-    }
-
-    say("#st", "Đang chuyển hướng…", "ok");
-    setTimeout(() => { location.href = d.url; }, 250);
-  } catch (e) {
-    say("#st", "Lỗi không xác định: " + e.message, "err");
-    btns.forEach(b => b.disabled = false);
-  }
-}
-
-const RE = /^key-(tzuy(?:-[a-z0-9]{4})+)$/i;
-
-function extractKey() {
-  const parts = location.pathname.split("/").filter(Boolean);
-  const last = parts[parts.length - 1] || "";
-  const mA = last.match(RE);
-  if (mA) return mA[1].toUpperCase();
-
-  const saved = sessionStorage.getItem("spa_path");
-  if (saved) {
-    sessionStorage.removeItem("spa_path");
-    const parts2 = saved.split("/").filter(Boolean);
-    const last2 = parts2[parts2.length - 1] || "";
-    const mB = last2.match(RE);
-    if (mB) {
-      try { history.replaceState({}, "", saved); } catch {}
-      return mB[1].toUpperCase();
-    }
-  }
-
-  const q = new URLSearchParams(location.search).get("k");
-  if (q) {
-    const mC = ("key-" + q).match(RE);
-    if (mC) return mC[1].toUpperCase();
-  }
-
-  const t = new URLSearchParams(location.search).get("token");
-  if (t) return { token: t };
-
-  return null;
-}
-
-async function copyText(txt) {
-  if (navigator.clipboard && window.isSecureContext) {
+  } else if (b.id === 'copy') {
     try {
-      await navigator.clipboard.writeText(txt);
-      return true;
-    } catch {}
-  }
-  const ta = document.createElement("textarea");
-  ta.value = txt;
-  ta.style.position = "fixed";
-  ta.style.opacity = "0";
-  document.body.appendChild(ta);
-  ta.focus();
-  ta.select();
-  let ok = false;
-  try { ok = document.execCommand("copy"); } catch {}
-  document.body.removeChild(ta);
-  return ok;
-}
-
-const found = extractKey();
-
-if (found) {
-  $("#home").hidden = true;
-  $("#keyv").hidden = false;
-  $("#again").href = CFG.base;
-
-  let timerIv = null;
-  const redeem = async () => {
-    $("#retry2").style.display = "none";
-    say("#st2", "Đang xác nhận key…");
-    hideDebug("#dbg2");
-
-    const body = (typeof found === "string") ? { key: found } : { token: found.token };
-    const d = await post("/api/redeem", body);
-
-    if (!d.ok) {
-      const ERR = {
-        TOO_FAST:       "Bạn vào trang quá nhanh, key bị hủy. Hãy lấy key mới và vượt link đầy đủ.",
-        INVALID:        "Key không hợp lệ hoặc đã bị hủy.",
-        INVALID_FORMAT: "Key sai định dạng.",
-        EXPIRED:        "Key đã hết hạn 36 giờ.",
-        TOKEN_INVALID:  "Token không hợp lệ.",
-        TOKEN_USED:     "Token đã dùng rồi.",
-        TOKEN_EXPIRED:  "Token hết hạn.",
-        TIMEOUT:        "Máy chủ không phản hồi.",
-        NETWORK:        "Không kết nối được máy chủ.",
-        NOT_JSON:       "Server trả về không phải JSON."
-      };
-      say("#st2", ERR[d.code] || d.code || "Không xác nhận được", "err");
-      if (d.code === "TIMEOUT" || d.code === "NETWORK") $("#retry2").style.display = "block";
-      showDebug("#dbg2", { step: "api/redeem", http_status: d._httpStatus, code: d.code, detail: d.detail });
-      return;
+      await navigator.clipboard.writeText($('code').textContent);
+      say('Đã sao chép key.', 'ok');
+    } catch (x) {
+      say('Hãy chọn và sao chép key thủ công.', 'err');
     }
+  } else if (b.id === 'again') {
+    ls.del('gk_key');
+    say('');
+    methods();
+  }
+});
 
-    $("#k").textContent = d.key;
-    $("#k").hidden = false;
-    $("#cp").hidden = false;
+(() => {
+  const t = new URLSearchParams(location.search).get('t');
+  if (t) {
+    history.replaceState(null, '', location.pathname);
+    let pending = null;
+    try { pending = JSON.parse(ls.get('gk_pending') || 'null'); } catch (e) {}
+    ls.del('gk_pending');
 
-    const tick = () => {
-      const s = Math.max(0, Math.floor((d.exp - Date.now()) / 1000));
-      say("#st2", "Còn hiệu lực: " +
-        pad(Math.floor(s / 3600)) + ":" +
-        pad(Math.floor(s % 3600 / 60)) + ":" +
-        pad(s % 60), "ok");
-      if (s <= 0 && timerIv) clearInterval(timerIv);
-    };
-    tick();
-    timerIv = setInterval(tick, 1000);
-  };
+    if (!pending || pending.t !== t) {
+      say(ERR.invalid_link, 'err');
+    } else {
+      const elapsedSec = (Date.now() - pending.at) / 1000;
+      if (elapsedSec < MIN_SECONDS) {
+        say(ERR.too_fast, 'err');
+      } else if (elapsedSec > LINK_TTL_MIN * 60) {
+        say(ERR.link_expired, 'err');
+      } else {
+        const key = makeKey();
+        ls.set('gk_key', key);
+        say('Hoàn thành! Key của bạn đã sẵn sàng.', 'ok');
+        return showKey(key);
+      }
+    }
+  }
 
-  redeem();
-  $("#retry2").onclick = redeem;
-
-  $("#cp").onclick = async () => {
-    const ok = await copyText($("#k").textContent);
-    $("#cpm").textContent = ok ? "Đã sao chép key." : "Không tự sao chép được, hãy giữ vào key để copy thủ công.";
-    $("#cpm").className = "msg " + (ok ? "ok" : "err");
-  };
-} else {
-  $("#l4").onclick = () => go("link4m");
-  $("#ly").onclick = () => go("layma");
-  $("#retry").onclick = () => healthCheck();
-  healthCheck();
-}
+  const k = ls.get('gk_key');
+  if (k && keyExp(k) * 1000 > Date.now()) showKey(k);
+  else methods();
+})();
 </script>
 </body>
 </html>
