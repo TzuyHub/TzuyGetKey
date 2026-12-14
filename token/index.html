@@ -1,115 +1,123 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TzuyHub | Get Key</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-      background: #080b14;
-      color: #f5f7ff;
-      font-family: Arial, sans-serif;
-    }
-    .panel {
-      width: 100%;
-      max-width: 460px;
-      padding: 28px;
-      border: 1px solid #26334d;
-      border-radius: 18px;
-      background: #111827;
-      text-align: center;
-    }
-    h2 { margin: 0 0 10px; }
-    .sub { color: #9ca8bd; font-size: 14px; }
-    #key {
-      width: 100%;
-      margin: 22px 0 14px;
-      padding: 15px 10px;
-      border: 1px solid #34445f;
-      border-radius: 10px;
-      background: #080d18;
-      color: #7df9c2;
-      text-align: center;
-      font-size: 15px;
-      font-weight: bold;
-      overflow-wrap: anywhere;
-    }
-    button {
-      width: 100%;
-      padding: 14px;
-      border: 0;
-      border-radius: 10px;
-      background: #19c987;
-      color: #06140e;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    button:disabled { opacity: .45; cursor: not-allowed; }
-    #status { min-height: 20px; margin-top: 14px; font-size: 13px; }
-    .error { color: #ff8585; }
-    .success { color: #7df9c2; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lấy key</title>
+<style>
+:root{--ink:#0f1a2e;--paper:#eef2f8;--line:#cfd8e6;--txt:#16233b;--mut:#5d6b85;--acc:#2f5bff;--ok:#12a06e;--err:#d63b52}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--ink);color:var(--txt);font:16px/1.55 ui-rounded,"Segoe UI",system-ui,sans-serif}
+.wrap{width:100%;max-width:460px}
+.back{display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;padding:7px 12px;border-radius:10px;background:rgba(255,255,255,.08);color:#cfd8e6;text-decoration:none;font-size:.92rem;font-weight:600}
+.back:hover{background:rgba(255,255,255,.15);color:#fff}
+h1{margin:0 0 6px;color:#fff;font-size:1.8rem;letter-spacing:-.02em}
+.sub{margin:0 0 20px;color:#9fb0cf}
+.ticket{background:var(--paper);border-radius:18px;padding:22px}
+button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:10px;padding:9px 16px;background:var(--acc);color:#fff}
+button:disabled{opacity:.55;cursor:wait}
+:focus-visible{outline:3px solid #8aa5ff;outline-offset:2px}
+.method{display:block;width:100%;text-align:left;margin-top:10px;padding:12px 14px;background:#fff;color:var(--txt);border:2px solid var(--line)}
+.method:hover{border-color:var(--acc)}
+.method small{display:block;color:var(--mut);font-weight:400}
+.lead{margin:0 0 4px;font-weight:700}
+.msg{min-height:1.4em;margin:12px 0 0;font-size:.92rem}.ok{color:var(--ok)}.err{color:var(--err)}
+.row{display:flex;gap:8px}
+label{display:block;margin-bottom:6px;font-size:.9rem;color:var(--mut)}
+code{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:600 1rem ui-monospace,Menlo,Consolas,monospace;word-break:break-all;user-select:all}
+</style>
 </head>
 <body>
-  <main class="panel">
-    <h2>TzuyHub GetKey</h2>
-    <p class="sub">KEY của bạn đã sẵn sàng</p>
+<main class="wrap">
+  <a class="back" href="https://tzuyhub.github.io/">← Về trang</a>
+  <h1>Lấy key</h1>
+  <p class="sub">Chọn một phương thức và làm theo. Key dùng được 36 giờ và chỉ gắn với 1 thiết bị.</p>
+  <section class="ticket">
+    <div id="panel"></div>
+    <p id="msg" class="msg" role="status"></p>
+  </section>
+</main>
 
-    <div id="key">Đang kiểm tra KEY...</div>
+<script>
+const API = 'https://tzuygetkey.duy889652.workers.dev';
+const HOURS = 36;
+const METHODS = [['link4m', 'Link4M'], ['layma', 'Layma'], ['azlink', 'AZLink']];
+const ERR = {
+  network: 'Không kết nối được tới Worker.',
+  bad_response: 'Worker trả về dữ liệu lỗi.',
+  too_fast: 'Bạn hoàn thành quá nhanh. Hãy làm lại từ đầu.',
+  invalid_link: 'Liên kết không hợp lệ. Hãy làm lại từ đầu.',
+  link_expired: 'Liên kết đã hết hạn. Hãy làm lại từ đầu.',
+  shorten_failed: 'Không tạo được link rút gọn. Hãy thử lại sau.',
+  forbidden: 'Trang này không được phép gọi máy chủ.',
+  missing_config: 'Máy chủ chưa cấu hình xong.'
+};
 
-    <button id="copy" disabled>Sao chép KEY</button>
-    <div id="status"></div>
-  </main>
+const $ = s => document.querySelector(s), P = $('#panel');
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const say = (t, c) => { const e = $('#msg'); e.textContent = t || ''; e.className = 'msg ' + (c || ''); };
+const ls = {
+  get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }
+};
 
-  <script>
-    const keyBox = document.getElementById("key");
-    const copyBtn = document.getElementById("copy");
-    const statusBox = document.getElementById("status");
+const api = async (path, params) => {
+  try {
+    const r = await fetch(API + path + '?' + new URLSearchParams(params), { cache: 'no-store' });
+    return await r.json();
+  } catch {
+    return { ok: false, msg: 'network' };
+  }
+};
 
-    const key = new URLSearchParams(location.search).get("key");
+function methods() {
+  P.innerHTML = '<p class="lead">Chọn phương thức lấy key</p>' + METHODS.map(([id, name]) =>
+    `<button class="method" data-m="${esc(id)}">${esc(name)}<small>1 bước, key dùng được ${HOURS} giờ</small></button>`
+  ).join('');
+}
 
-    // Tối thiểu 8 nhóm, mỗi nhóm 4 ký tự.
-    const validKey = /^TZUY(?:-[A-Z0-9]{4}){8,}$/;
+function showKey(k, expMs) {
+  P.innerHTML = `<label>Key kích hoạt của bạn</label><div class="row"><code>${esc(k)}</code><button id="copy">Sao chép</button></div>
+  <p class="msg">Hết hạn lúc ${new Date(expMs).toLocaleString('vi-VN')}</p>`;
+}
 
-    if (!key || !validKey.test(key)) {
-      keyBox.textContent = "KEY không hợp lệ hoặc bị thiếu.";
-      statusBox.textContent = "Vui lòng kiểm tra lại đường dẫn.";
-      statusBox.className = "error";
-    } else {
-      keyBox.textContent = key;
-      copyBtn.disabled = false;
+P.addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.m) {
+    b.disabled = true;
+    say('Đang tạo link...');
+    const d = await api('/start', { m: b.dataset.m });
+    if (d.ok && /^https?:\/\//i.test(d.url)) location.assign(d.url);
+    else { say(ERR[d.msg] || 'Có lỗi, hãy thử lại.', 'err'); b.disabled = false; }
+  } else if (b.id === 'copy') {
+    try { await navigator.clipboard.writeText($('code').textContent); say('Đã sao chép key.', 'ok'); }
+    catch { say('Hãy chọn và sao chép key thủ công.', 'err'); }
+  }
+});
 
-      copyBtn.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(key);
-          copyBtn.textContent = "Đã sao chép KEY";
-          statusBox.textContent = "Sao chép thành công!";
-          statusBox.className = "success";
-        } catch {
-          // Dự phòng cho trình duyệt không hỗ trợ Clipboard API.
-          const input = document.createElement("textarea");
-          input.value = key;
-          document.body.appendChild(input);
-          input.select();
+(async () => {
+  let saved = null;
+  try { saved = JSON.parse(ls.get('gk_data') || 'null'); } catch {}
+  if (saved && saved.key && saved.exp > Date.now()) {
+    return showKey(saved.key, saved.exp);
+  }
 
-          const copied = document.execCommand("copy");
-          input.remove();
-
-          statusBox.textContent = copied
-            ? "Sao chép thành công!"
-            : "Không thể tự sao chép. Hãy chọn và sao chép KEY.";
-          statusBox.className = copied ? "success" : "error";
-        }
-      });
+  const t = new URLSearchParams(location.search).get('t');
+  if (t) {
+    history.replaceState(null, '', location.pathname);
+    say('Đang kiểm tra...');
+    const d = await api('/claim', { t });
+    if (d.ok && d.key) {
+      const exp = (d.exp ? d.exp * 1000 : Date.now() + HOURS * 3600000);
+      ls.set('gk_data', JSON.stringify({ key: d.key, exp }));
+      say('Hoàn thành! Key của bạn đã sẵn sàng.', 'ok');
+      return showKey(d.key, exp);
     }
-  </script>
+    say(ERR[d.msg] || 'Có lỗi, hãy thử lại.', 'err');
+  }
+  methods();
+})();
+</script>
 </body>
 </html>
