@@ -8,120 +8,65 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg: #090a0f;
-            --card-bg: rgba(18, 21, 31, 0.7);
-            --card-border: rgba(255, 255, 255, 0.08);
-            --primary: #00f2fe;
-            --text-main: #f0f4f8;
-            --text-muted: #828ca0;
-            --btn-link4m: linear-gradient(135deg, #00b09b, #96c93d);
-            --btn-azlink: linear-gradient(135deg, #8a2387, #e94057, #f27121);
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-        body {
-            background-color: var(--bg);
-            background-image: 
-                radial-gradient(circle at 15% 20%, rgba(0, 242, 254, 0.08) 0%, transparent 40%),
-                radial-gradient(circle at 85% 80%, rgba(233, 64, 87, 0.08) 0%, transparent 40%);
-            color: var(--text-main);
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        .container {
-            width: 100%;
-            max-width: 440px;
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            backdrop-filter: blur(20px);
-            border-radius: 24px;
-            padding: 36px 28px;
-            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.6);
-            text-align: center;
-        }
-        .brand-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 12px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            border-radius: 100px;
-            font-size: 12px;
-            font-family: 'Fira Code', monospace;
-            color: var(--primary);
-            margin-bottom: 12px;
-        }
-        .brand-badge span { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
-        h1 { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
-        p.subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 24px; }
-        .options-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
-        .btn-gate {
-            width: 100%;
-            padding: 16px 20px;
-            border-radius: 16px;
-            border: none;
-            color: #fff;
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.25s ease;
-        }
-        .btn-gate:disabled { opacity: 0.6; cursor: not-allowed; }
-        .btn-link4m { background: var(--btn-link4m); box-shadow: 0 8px 20px -6px rgba(0, 176, 155, 0.4); }
-        .btn-azlink { background: var(--btn-azlink); box-shadow: 0 8px 20px -6px rgba(233, 64, 87, 0.4); }
-        .btn-gate:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.1); }
-        .status-box { font-size: 13px; padding: 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.03); color: var(--text-muted); }
+        :root{--bg:#090a0f;--card-bg:rgba(18,21,31,0.75);--card-border:rgba(255,255,255,0.08);--primary:#00f2fe;--text-main:#f0f4f8;--text-muted:#828ca0;--btn-link4m:linear-gradient(135deg,#00b09b,#96c93d);--btn-azlink:linear-gradient(135deg,#8a2387,#e94057,#f27121)}*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}body{background-color:var(--bg);background-image:radial-gradient(circle at 15% 20%,rgba(0,242,254,0.08) 0%,transparent 40%),radial-gradient(circle at 85% 80%,rgba(233,64,87,0.08) 0%,transparent 40%);color:var(--text-main);font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}.container{width:100%;max-width:420px;background:var(--card-bg);border:1px solid var(--card-border);backdrop-filter:blur(20px);border-radius:24px;padding:34px 26px;box-shadow:0 30px 60px -12px rgba(0,0,0,0.6);text-align:center}.brand-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:100px;font-size:12px;font-family:'Fira Code',monospace;color:var(--primary);margin-bottom:14px}.brand-badge span{width:6px;height:6px;border-radius:50%;background:var(--primary);box-shadow:0 0 8px var(--primary)}h1{font-size:26px;font-weight:800;margin-bottom:8px}p.subtitle{color:var(--text-muted);font-size:14px;margin-bottom:24px;line-height:1.5}.options-list{display:flex;flex-direction:column;gap:14px;margin-bottom:20px}.btn-gate{width:100%;padding:16px 20px;border-radius:16px;border:none;color:#fff;font-size:15px;font-weight:700;cursor:pointer;transition:all .25s ease;display:flex;align-items:center;justify-content:center;gap:8px}.btn-gate:disabled{opacity:.6;cursor:not-allowed}.btn-link4m{background:var(--btn-link4m);box-shadow:0 8px 20px -6px rgba(0,176,155,0.4)}.btn-azlink{background:var(--btn-azlink);box-shadow:0 8px 20px -6px rgba(233,64,87,0.4)}.btn-gate:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.1)}.status-box{font-size:13px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--card-border);color:var(--text-muted);word-break:break-all}
     </style>
 </head>
-<body>
+<body oncontextmenu="return false;">
     <div class="container">
-        <div class="brand-badge"><span></span> TZUY HUB SYSTEM</div>
-        <h1>Cổng Lấy Key</h1>
-        <p class="subtitle">Chọn một cổng phía dưới để hoàn tất vượt link và nhận key kích hoạt.</p>
+        <div class="brand-badge"><span></span> TZUY HUB GATEWAY</div>
+        <h1>Lấy Key Kích Hoạt</h1>
+        <p class="subtitle">Chọn 1 trong 2 cổng vượt link phía dưới để nhận key kích hoạt (Thời hạn 36 Giờ).</p>
 
         <div class="options-list">
-            <button class="btn-gate btn-link4m" id="btn-link4m" onclick="handleGetKey('link4m')">Cổng 1: Link4M</button>
-            <button class="btn-gate btn-azlink" id="btn-azlink" onclick="handleGetKey('azlink')">Cổng 2: Azlink</button>
+            <button class="btn-gate btn-link4m" id="btn-link4m" onclick="_0x_req('link4m')">Cổng 1: Vượt Link4M</button>
+            <button class="btn-gate btn-azlink" id="btn-azlink" onclick="_0x_req('azlink')">Cổng 2: Vượt Azlink</button>
         </div>
 
-        <div class="status-box" id="status-text">Sẵn sàng tạo link...</div>
+        <div class="status-box" id="status-text">Sẵn sàng kết nối...</div>
     </div>
 
     <script>
-        // Đường dẫn Worker của bạn
-        const WORKER_URL = "https://tzuygetkey.duy889652.workers.dev";
-
-        async function handleGetKey(provider) {
-            const btn1 = document.getElementById('btn-link4m');
-            const btn2 = document.getElementById('btn-azlink');
-            const status = document.getElementById('status-text');
-
-            btn1.disabled = true;
-            btn2.disabled = true;
-            status.innerText = "Đang tạo liên kết bảo mật...";
-
-            try {
-                const res = await fetch(`${WORKER_URL}/api/create-link`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ provider })
-                });
-                const data = await res.json();
-                if (data.url) {
-                    status.innerText = "Đang chuyển hướng...";
-                    window.location.href = data.url;
-                } else {
-                    throw new Error(data.error || "Không thể lấy link");
+        // Anti-Inspect / Anti-DevTools
+        (function(){
+            const _b = function(){
+                const t = new Date().getTime();
+                debugger;
+                if(new Date().getTime() - t > 100){
+                    document.body.innerHTML = '<h2 style="color:red;text-align:center;margin-top:20%">Phát hiện can thiệp hệ thống!</h2>';
                 }
-            } catch (err) {
-                status.innerText = "Lỗi: " + err.message;
-                btn1.disabled = false;
-                btn2.disabled = false;
+            };
+            setInterval(_b, 800);
+            window.addEventListener('keydown', function(e){
+                if(e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74)) || (e.ctrlKey && e.keyCode == 85) || (e.ctrlKey && e.keyCode == 83)){
+                    e.preventDefault(); return false;
+                }
+            });
+        })();
+
+        // Obfuscated API Caller
+        const _0x5a1b = ["\x68\x74\x74\x70\x73\x3a\x2f\x2f\x74\x7a\x75\x79\x67\x65\x74\x6b\x65\x79\x2e\x64\x75\x79\x38\x38\x39\x36\x35\x32\x2e\x77\x6f\x72\x6b\x65\x72\x73\x2e\x64\x65\x76\x2f\x61\x70\x69\x2f\x63\x72\x65\x61\x74\x65\x2d\x6c\x69\x6e\x6b", "\x50\x4f\x53\x54", "\x61\x70\x70\x6c\x69\x63\x61\x74\x69\x6f\x6e\x2f\x6a\x73\x6f\x6e", "\x62\x74\x6e\x2d\x6c\x69\x6e\x6b\x34\x6d", "\x62\x74\x6e\x2d\x61\x7a\x6c\x69\x6e\x6b", "\x73\x74\x61\x74\x75\x73\x2d\x74\x65\x78\x74", "\x75\x72\x6c", "\x6c\x6f\x63\x61\x74\x69\x6f\x6e"];
+        async function _0x_req(_0x1){
+            const _0x2=document.getElementById(_0x5a1b[3]);
+            const _0x3=document.getElementById(_0x5a1b[4]);
+            const _0x4=document.getElementById(_0x5a1b[5]);
+            _0x2.disabled=true;_0x3.disabled=true;
+            _0x4.innerText=`Đang kết nối cổng (${_0x1})...`;
+            try{
+                const _0x5=await fetch(_0x5a1b[0],{
+                    method:_0x5a1b[1],
+                    headers:{"Content-Type":_0x5a1b[2]},
+                    body:JSON.stringify({provider:_0x1})
+                });
+                const _0x6=await _0x5.json();
+                if(_0x5.ok&&_0x6[_0x5a1b[6]]){
+                    _0x4.innerText="Tạo link thành công! Đang chuyển hướng...";
+                    setTimeout(()=>{window[_0x5a1b[7]].href=_0x6[_0x5a1b[6]]},500);
+                }else{
+                    throw new Error(_0x6.error||"Lỗi lấy link từ máy chủ.");
+                }
+            }catch(_0x7){
+                _0x4.innerHTML=`<span style="color:#ff4d4d">Lỗi: ${_0x7.message}</span>`;
+                _0x2.disabled=false;_0x3.disabled=false;
             }
         }
     </script>
