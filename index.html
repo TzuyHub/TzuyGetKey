@@ -1,131 +1,129 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lấy key</title>
-<style>
-:root{--ink:#0f1a2e;--paper:#eef2f8;--line:#cfd8e6;--txt:#16233b;--mut:#5d6b85;--acc:#2f5bff;--ok:#12a06e;--err:#d63b52}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--ink);color:var(--txt);font:16px/1.55 ui-rounded,"Segoe UI",system-ui,sans-serif}
-.wrap{width:100%;max-width:460px}
-.back{display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;padding:7px 12px;border-radius:10px;background:rgba(255,255,255,.08);color:#cfd8e6;text-decoration:none;font-size:.92rem;font-weight:600}
-.back:hover{background:rgba(255,255,255,.15);color:#fff}
-.back[hidden]{display:none}
-h1{margin:0 0 6px;color:#fff;font-size:1.8rem;letter-spacing:-.02em}
-.sub{margin:0 0 20px;color:#9fb0cf}
-.ticket{background:var(--paper);border-radius:18px;padding:22px}
-button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:10px;padding:9px 16px;background:var(--acc);color:#fff}
-button:disabled{opacity:.55;cursor:wait}
-:focus-visible{outline:3px solid #8aa5ff;outline-offset:2px}
-.method{display:block;width:100%;text-align:left;margin-top:10px;padding:12px 14px;background:#fff;color:var(--txt);border:2px solid var(--line)}
-.method:hover{border-color:var(--acc)}
-.method small{display:block;color:var(--mut);font-weight:400}
-.lead{margin:0 0 4px;font-weight:700}
-.msg{min-height:1.4em;margin:12px 0 0;font-size:.92rem}.ok{color:var(--ok)}.err{color:var(--err)}
-.row{display:flex;gap:8px}
-label{display:block;margin-bottom:6px;font-size:.9rem;color:var(--mut)}
-code{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:600 1rem ui-monospace,Menlo,Consolas,monospace;word-break:break-all;user-select:all}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tzuy Hub - Get Key Gateway</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #090a0f;
+            --card-bg: rgba(18, 21, 31, 0.7);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --primary: #00f2fe;
+            --text-main: #f0f4f8;
+            --text-muted: #828ca0;
+            --btn-link4m: linear-gradient(135deg, #00b09b, #96c93d);
+            --btn-azlink: linear-gradient(135deg, #8a2387, #e94057, #f27121);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+        body {
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(0, 242, 254, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(233, 64, 87, 0.08) 0%, transparent 40%);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            width: 100%;
+            max-width: 440px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 36px 28px;
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.6);
+            text-align: center;
+        }
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 100px;
+            font-size: 12px;
+            font-family: 'Fira Code', monospace;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+        .brand-badge span { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
+        h1 { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+        p.subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 24px; }
+        .options-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+        .btn-gate {
+            width: 100%;
+            padding: 16px 20px;
+            border-radius: 16px;
+            border: none;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .btn-gate:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-link4m { background: var(--btn-link4m); box-shadow: 0 8px 20px -6px rgba(0, 176, 155, 0.4); }
+        .btn-azlink { background: var(--btn-azlink); box-shadow: 0 8px 20px -6px rgba(233, 64, 87, 0.4); }
+        .btn-gate:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.1); }
+        .status-box { font-size: 13px; padding: 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.03); color: var(--text-muted); }
+    </style>
 </head>
 <body>
-<main class="wrap">
-  <button class="back" id="backBtn" type="button" hidden>&lt;-- Về Trang</button>
-  <h1>Lấy key</h1>
-  <p class="sub">Chọn một phương thức và làm theo. Key dùng được 36 giờ và chỉ gắn với 1 thiết bị.</p>
-  <section class="ticket">
-    <div id="panel"></div>
-    <p id="msg" class="msg" role="status"></p>
-  </section>
-</main>
+    <div class="container">
+        <div class="brand-badge"><span></span> TZUY HUB SYSTEM</div>
+        <h1>Cổng Lấy Key</h1>
+        <p class="subtitle">Chọn một cổng phía dưới để hoàn tất vượt link và nhận key kích hoạt.</p>
 
-<script>
-const API = 'https://tzuygetkey.duy889652.workers.dev';
-const HOURS = 36;
-const METHODS = [['link4m', 'Link4M'], ['layma', 'Layma'], ['azlink', 'AZLink']];
-const ERR = {
-  network: 'Không kết nối được tới Worker.',
-  bad_response: 'Worker trả về dữ liệu lỗi.',
-  too_fast: 'Bạn hoàn thành quá nhanh. Hãy làm lại từ đầu.',
-  invalid_link: 'Liên kết không hợp lệ. Hãy làm lại từ đầu.',
-  link_expired: 'Liên kết đã hết hạn. Hãy làm lại từ đầu.',
-  shorten_failed: 'Không tạo được link rút gọn. Hãy thử lại sau.',
-  forbidden: 'Trang này không được phép gọi máy chủ.',
-  missing_config: 'Máy chủ chưa cấu hình xong.'
-};
+        <div class="options-list">
+            <button class="btn-gate btn-link4m" id="btn-link4m" onclick="handleGetKey('link4m')">Cổng 1: Link4M</button>
+            <button class="btn-gate btn-azlink" id="btn-azlink" onclick="handleGetKey('azlink')">Cổng 2: Azlink</button>
+        </div>
 
-const $ = s => document.querySelector(s), P = $('#panel'), backBtn = $('#backBtn');
-const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const say = (t, c) => { const e = $('#msg'); e.textContent = t || ''; e.className = 'msg ' + (c || ''); };
-const ls = {
-  get: k => { try { return localStorage.getItem(k); } catch { return null; } },
-  set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }
-};
+        <div class="status-box" id="status-text">Sẵn sàng tạo link...</div>
+    </div>
 
-const api = async (path, params) => {
-  try {
-    const r = await fetch(API + path + '?' + new URLSearchParams(params), { cache: 'no-store' });
-    return await r.json();
-  } catch {
-    return { ok: false, msg: 'network' };
-  }
-};
+    <script>
+        // Đường dẫn Worker của bạn
+        const WORKER_URL = "https://tzuygetkey.duy889652.workers.dev";
 
-function methods() {
-  backBtn.hidden = true;
-  P.innerHTML = '<p class="lead">Chọn phương thức lấy key</p>' + METHODS.map(([id, name]) =>
-    `<button class="method" data-m="${esc(id)}">${esc(name)}<small>1 bước, key dùng được ${HOURS} giờ</small></button>`
-  ).join('');
-}
+        async function handleGetKey(provider) {
+            const btn1 = document.getElementById('btn-link4m');
+            const btn2 = document.getElementById('btn-azlink');
+            const status = document.getElementById('status-text');
 
-function showKey(k, expMs) {
-  backBtn.hidden = false;
-  P.innerHTML = `<label>Key kích hoạt của bạn</label><div class="row"><code>${esc(k)}</code><button id="copy">Sao chép</button></div>
-  <p class="msg">Hết hạn lúc ${new Date(expMs).toLocaleString('vi-VN')}</p>`;
-}
+            btn1.disabled = true;
+            btn2.disabled = true;
+            status.innerText = "Đang tạo liên kết bảo mật...";
 
-backBtn.addEventListener('click', () => {
-  say('');
-  methods();
-});
-
-P.addEventListener('click', async e => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  if (b.dataset.m) {
-    b.disabled = true;
-    say('Đang tạo link...');
-    const d = await api('/start', { m: b.dataset.m });
-    if (d.ok && /^https?:\/\//i.test(d.url)) location.assign(d.url);
-    else { say(ERR[d.msg] || 'Có lỗi, hãy thử lại.', 'err'); b.disabled = false; }
-  } else if (b.id === 'copy') {
-    try { await navigator.clipboard.writeText($('code').textContent); say('Đã sao chép key.', 'ok'); }
-    catch { say('Hãy chọn và sao chép key thủ công.', 'err'); }
-  }
-});
-
-(async () => {
-  let saved = null;
-  try { saved = JSON.parse(ls.get('gk_data') || 'null'); } catch {}
-  if (saved && saved.key && saved.exp > Date.now()) {
-    return showKey(saved.key, saved.exp);
-  }
-
-  const t = new URLSearchParams(location.search).get('t');
-  if (t) {
-    history.replaceState(null, '', location.pathname);
-    say('Đang kiểm tra...');
-    const d = await api('/claim', { t });
-    if (d.ok && d.key) {
-      const exp = (d.exp ? d.exp * 1000 : Date.now() + HOURS * 3600000);
-      ls.set('gk_data', JSON.stringify({ key: d.key, exp }));
-      say('Hoàn thành! Key của bạn đã sẵn sàng.', 'ok');
-      return showKey(d.key, exp);
-    }
-    say(ERR[d.msg] || 'Có lỗi, hãy thử lại.', 'err');
-  }
-  methods();
-})();
-</script>
+            try {
+                const res = await fetch(`${WORKER_URL}/api/create-link`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ provider })
+                });
+                const data = await res.json();
+                if (data.url) {
+                    status.innerText = "Đang chuyển hướng...";
+                    window.location.href = data.url;
+                } else {
+                    throw new Error(data.error || "Không thể lấy link");
+                }
+            } catch (err) {
+                status.innerText = "Lỗi: " + err.message;
+                btn1.disabled = false;
+                btn2.disabled = false;
+            }
+        }
+    </script>
 </body>
 </html>
