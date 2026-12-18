@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tzuy Hub - Nhận Key</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #090a0f;
+            --card-bg: rgba(18, 21, 31, 0.85);
+            --border: rgba(0, 242, 254, 0.2);
+            --primary: #00f2fe;
+            --text-main: #f0f4f8;
+            --text-muted: #828ca0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+        body {
+            background-color: var(--bg);
+            background-image: radial-gradient(circle at 50% 30%, rgba(0, 242, 254, 0.1) 0%, transparent 60%);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            width: 100%;
+            max-width: 440px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 36px 28px;
+            box-shadow: 0 0 50px rgba(0, 242, 254, 0.08);
+            text-align: center;
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: rgba(0, 242, 254, 0.08);
+            border: 1px solid rgba(0, 242, 254, 0.2);
+            border-radius: 100px;
+            font-size: 12px;
+            font-family: 'Fira Code', monospace;
+            color: var(--primary);
+            margin-bottom: 16px;
+        }
+        h1 { font-size: 24px; font-weight: 800; margin-bottom: 8px; color: #fff; }
+        p.desc { color: var(--text-muted); font-size: 14px; margin-bottom: 22px; line-height: 1.5; }
+        .key-box {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            padding: 16px 12px;
+            border-radius: 14px;
+            font-family: 'Fira Code', monospace;
+            color: var(--primary);
+            font-size: 16px;
+            font-weight: 700;
+            word-break: break-all;
+            margin-bottom: 18px;
+        }
+        .btn-copy {
+            width: 100%;
+            padding: 16px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, #00f2fe, #4facfe);
+            color: #000;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-copy:hover { transform: translateY(-2px); filter: brightness(1.1); }
+        .btn-copy:active { transform: translateY(0); }
+        .toast {
+            margin-top: 14px;
+            font-size: 13px;
+            color: #00b09b;
+            font-weight: 600;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="badge">✓ VERIFIED BY TZUY HUB</div>
+        <h1>XÁC THỰC THÀNH CÔNG</h1>
+        <p class="desc">Key của bạn đã được khởi tạo và có hiệu lực sử dụng trong <strong>36 giờ</strong>.</p>
+
+        <div class="key-box" id="keyDisplay">Đang lấy key...</div>
+        <button class="btn-copy" onclick="copyToClipboard()">SAO CHÉP KEY</button>
+        <div class="toast" id="toast">✓ Đã sao chép vào bộ nhớ tạm!</div>
+    </div>
+
+    <script>
+        // Lấy tham số 'key' trên URL (VD: ?key=TZUY...)
+        const urlParams = new URLSearchParams(window.location.search);
+        const key = urlParams.get('key');
+
+        const keyDisplay = document.getElementById('keyDisplay');
+
+        if (key && key.startsWith("TZUY")) {
+            keyDisplay.innerText = key;
+        } else {
+            keyDisplay.innerText = "LỖI: KEY KHÔNG HỢP LỆ";
+            keyDisplay.style.color = "#ff4d4d";
+        }
+
+        function copyToClipboard() {
+            if (!key) return;
+            navigator.clipboard.writeText(key).then(() => {
+                const toast = document.getElementById('toast');
+                toast.style.display = 'block';
+                setTimeout(() => { toast.style.display = 'none'; }, 3000);
+            });
+        }
+    </script>
+</body>
+</html>
